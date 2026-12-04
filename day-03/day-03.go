@@ -39,6 +39,11 @@ func (c Carte) runeEn(x, y int) rune {
 }
 
 // compterCarres compte les carrés dont les côtés sont alignés sur la carte.
+type Point struct {
+	x int
+	y int
+}
+
 func compterCarres(carte Carte) int64 {
 	var resultatPart1 int64
 
@@ -64,6 +69,49 @@ func compterCarres(carte Carte) int64 {
 		}
 	}
 	return resultatPart1
+}
+
+// compterCarresAvecRotation considère chaque paire de dièses comme une
+// diagonale possible. Un carré est trouvé deux fois, une fois par diagonale.
+func compterCarresAvecRotation(carte Carte) int64 {
+	points := make([]Point, 0)
+	pointsPresents := make(map[Point]struct{})
+	for y := 0; y < carte.hauteur; y++ {
+		for x := 0; x < carte.largeur; x++ {
+			if carte.runeEn(x, y) == '#' {
+				point := Point{x: x, y: y}
+				points = append(points, point)
+				pointsPresents[point] = struct{}{}
+			}
+		}
+	}
+
+	var diagonalesValides int64
+	for i, premier := range points {
+		for _, second := range points[i+1:] {
+			dx := second.x - premier.x
+			dy := second.y - premier.y
+			xSomme := premier.x + second.x
+			ySomme := premier.y + second.y
+
+			xB, yB := xSomme-dy, ySomme+dx
+			xD, yD := xSomme+dy, ySomme-dx
+			if xB%2 != 0 || yB%2 != 0 || xD%2 != 0 || yD%2 != 0 {
+				continue
+			}
+
+			coinB := Point{x: xB / 2, y: yB / 2}
+			coinD := Point{x: xD / 2, y: yD / 2}
+			if _, existe := pointsPresents[coinB]; !existe {
+				continue
+			}
+			if _, existe := pointsPresents[coinD]; existe {
+				diagonalesValides++
+			}
+		}
+	}
+
+	return diagonalesValides / 2
 }
 
 func lireCarte(nomFichier string) (Carte, error) {
@@ -118,5 +166,7 @@ func main() {
 	}
 
 	resultatPart1 := compterCarres(carte)
+	resultatPart2 := compterCarresAvecRotation(carte)
 	fmt.Printf("resultat_part1: %d\n", resultatPart1)
+	fmt.Printf("resultat_part2: %d\n", resultatPart2)
 }

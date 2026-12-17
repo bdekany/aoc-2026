@@ -26,6 +26,12 @@ func main() {
 	}
 
 	fmt.Printf("resultat_part1=%d\n", resultat_part1)
+
+	resultat_part2 := 0
+	puzzleComplet := strings.Join(lignes, "")
+	resultat_part2 = longueurMotifMinimal(puzzleComplet)
+
+	fmt.Printf("resultat_part2=%d\n", resultat_part2)
 }
 
 func longueurMotifMinimal(ligne string) int {
